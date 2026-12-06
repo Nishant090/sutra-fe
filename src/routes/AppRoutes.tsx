@@ -1,0 +1,121 @@
+import { Navigate, Outlet, Route, Routes } from "react-router";
+
+import { useAuthStore } from "../features/auth/store/auth.store";
+import { ROLE_HOME } from "../features/auth/constants";
+import { PATHS } from "./paths";
+
+// Layouts
+import StoreLayout from "../layouts/store/StoreLayout";
+import AdminLayout from "../layouts/admin/AdminLayout";
+
+// Storefront pages
+import HomePage from "../pages/user/HomePage";
+import ComingSoonPage from "../pages/store/ComingSoonPage";
+
+// Auth pages
+import Login from "../pages/auth/Login";
+import Register from "../pages/auth/Register";
+import VerifyEmail from "../pages/auth/VerifyEmail";
+
+// Admin pages
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import CategoriesPage from "../pages/admin/CategoriesPage";
+import ProductsPage from "../pages/admin/ProductsPage";
+
+/* ------------------------------------------------------------------
+   Route guards
+   A guard decides if a visitor may see the pages inside it.
+   It renders <Outlet /> (the child pages) or redirects somewhere else.
+------------------------------------------------------------------- */
+
+// Only logged-out visitors (login, register).
+// A logged-in user is sent to their own home instead.
+function GuestOnly() {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
+
+  if (isCheckingAuth) {
+    return <p className="p-8 text-center">Checking session...</p>;
+  }
+
+  if (isAuthenticated && user) {
+    return <Navigate to={ROLE_HOME[user.role]} replace />;
+  }
+
+  return <Outlet />;
+}
+
+// Only admins
+function AdminOnly() {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
+
+  if (isCheckingAuth) {
+    return <p className="p-8 text-center">Checking session...</p>;
+  }
+
+  if (!isAuthenticated || !user) {
+    return <Navigate to={PATHS.login} replace />;
+  }
+
+  if (user.role !== "admin") {
+    return <Navigate to={PATHS.home} replace />;
+  }
+
+  return <Outlet />;
+}
+
+/* ------------------------------------------------------------------
+   All routes
+   1. Storefront  -> anyone
+   2. Auth        -> logged-out visitors only (+ email verification, open to all)
+   3. Admin       -> admins only
+------------------------------------------------------------------- */
+export default function AppRoutes() {
+  return (
+    <Routes>
+      {/* 1. Storefront (public) */}
+      <Route element={<StoreLayout />}>
+        <Route path={PATHS.home} element={<HomePage />} />
+
+        {/* Not built yet: replace the element when each page is ready */}
+        <Route
+          path={PATHS.products}
+          element={<ComingSoonPage title="All products" />}
+        />
+        <Route
+          path="/products/:id"
+          element={<ComingSoonPage title="Product details" />}
+        />
+        <Route
+          path="/categories/:id"
+          element={<ComingSoonPage title="Category" />}
+        />
+      </Route>
+
+      {/* 2. Login and registration */}
+      <Route element={<GuestOnly />}>
+        <Route path={PATHS.login} element={<Login />} />
+        <Route path={PATHS.register} element={<Register />} />
+      </Route>
+
+      {/* Email verification: open to everyone, because the link comes from an email */}
+      <Route path={PATHS.verifyEmail} element={<VerifyEmail />} />
+      <Route path="/verify-email/:token" element={<VerifyEmail />} />
+
+      {/* 3. Admin pages */}
+      <Route element={<AdminOnly />}>
+        <Route element={<AdminLayout />}>
+          <Route path={PATHS.admin} element={<AdminDashboard />} />
+          <Route path={PATHS.adminCategories} element={<CategoriesPage />} />
+          <Route path={PATHS.adminProducts} element={<ProductsPage />} />
+        </Route>
+      </Route>
+
+      {/* Unknown URLs go home */}
+      <Route path="*" element={<Navigate to={PATHS.home} replace />} />
+    </Routes>
+  );
+}
