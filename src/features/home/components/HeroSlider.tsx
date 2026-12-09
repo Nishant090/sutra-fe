@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Shirt } from "lucide-react";
 
 import ButtonLink from "../../../components/ui/ButtonLink";
 import type { HeroSlide } from "../types";
@@ -81,7 +81,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
                 <div className="relative z-20 md:col-span-7 lg:col-span-6">
                   {slide.eyebrow && (
                     <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-primary-light backdrop-blur-xs">
-                      <Sparkles size={12} className="text-amber-200" />
+                      <Shirt size={12} className="text-amber-200" />
                       {slide.eyebrow}
                     </span>
                   )}

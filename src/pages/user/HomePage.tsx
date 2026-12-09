@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Scissors,
   ShieldCheck,
-  Sparkles,
+  Shirt,
   Truck,
 } from "lucide-react";
 
@@ -46,7 +46,7 @@ const ATELIER_PILLARS = [
     description: "Cut and finished in thoughtful runs with attention to every seam.",
   },
   {
-    icon: Sparkles,
+    icon: Shirt,
     title: "Tactile fabrics",
     description: "Selected for drape, breathability, and comfort from morning to dusk.",
   },
@@ -499,7 +499,7 @@ export default function HomePage() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="rounded-full bg-white px-7 text-primary hover:bg-primary-light"
+                  className="rounded-full bg-white/10 px-7 text-primary hover:bg-primary"
                 >
                   Join list
                 </Button>
