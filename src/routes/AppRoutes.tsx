@@ -10,7 +10,10 @@ import AdminLayout from "../layouts/admin/AdminLayout";
 
 // Storefront pages
 import HomePage from "../pages/user/HomePage";
-import ComingSoonPage from "../pages/store/ComingSoonPage";
+import ProductsCatalogPage from "../pages/store/ProductsCatalogPage";
+import ProductDetailPage from "../pages/store/ProductDetailPage";
+import CategoriesCatalogPage from "../pages/store/CategoriesCatalogPage";
+import CategoryDetailPage from "../pages/store/CategoryDetailPage";
 
 // Auth pages
 import Login from "../pages/auth/Login";
@@ -79,20 +82,10 @@ export default function AppRoutes() {
       {/* 1. Storefront (public) */}
       <Route element={<StoreLayout />}>
         <Route path={PATHS.home} element={<HomePage />} />
-
-        {/* Not built yet: replace the element when each page is ready */}
-        <Route
-          path={PATHS.products}
-          element={<ComingSoonPage title="All products" />}
-        />
-        <Route
-          path="/products/:id"
-          element={<ComingSoonPage title="Product details" />}
-        />
-        <Route
-          path="/categories/:id"
-          element={<ComingSoonPage title="Category" />}
-        />
+        <Route path={PATHS.products} element={<ProductsCatalogPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
+        <Route path={PATHS.categories} element={<CategoriesCatalogPage />} />
+        <Route path="/categories/:id" element={<CategoryDetailPage />} />
       </Route>
 
       {/* 2. Login and registration */}

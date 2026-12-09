@@ -9,6 +9,7 @@ export const PATHS = {
   home: "/",
   products: "/products",
   product: (id: string) => `/products/${id}`,
+  categories: "/categories",
   category: (id: string) => `/categories/${id}`,
 
   // Auth (only for logged-out visitors)
