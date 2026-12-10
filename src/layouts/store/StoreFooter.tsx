@@ -57,7 +57,7 @@ export default function StoreFooter() {
       </div>
 
       <div className="border-t border-border py-4 text-center text-xs text-text-secondary">
-        © {new Date().getFullYear()} Sutra Atelier. All rights reserved.
+        © {new Date().getFullYear()} Sutra. All rights reserved.
       </div>
     </footer>
   );

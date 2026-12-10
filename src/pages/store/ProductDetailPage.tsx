@@ -28,7 +28,7 @@ import {
   getProductById,
   getProducts,
 } from "../../features/products/api/product.api";
-import type { Product } from "../../features/products/types/product.type";
+import { getProductStock, type Product } from "../../features/products/types/product.type";
 
 import { formatPrice } from "../../lib/format";
 import { PATHS } from "../../routes/paths";
@@ -53,6 +53,7 @@ function ProductDetailContent({ id }: { id: string }) {
   const [retryCount, setRetryCount] = useState(0);
 
   const [selectedQty, setSelectedQty] = useState(1);
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [addedToBag, setAddedToBag] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -70,6 +71,8 @@ function ProductDetailContent({ id }: { id: string }) {
         if (ignore) return;
 
         setProduct(fetched);
+        setSelectedVariantIndex(0);
+        setSelectedQty(1);
 
         // Fetch related active products from the same category (or newest fallback)
         const categoryId =
@@ -147,12 +150,13 @@ function ProductDetailContent({ id }: { id: string }) {
 
   function handleIncreaseQty() {
     if (!product) return;
-    setSelectedQty((qty) => Math.min(product.quantity, qty + 1));
+    const stock = product.variants[selectedVariantIndex]?.quantity ?? 0;
+    setSelectedQty((qty) => Math.min(stock, qty + 1));
     setAddedToBag(false);
   }
 
   function handleAddToBag() {
-    if (!product || product.quantity === 0 || product.status !== "active") {
+    if (!product || (product.variants[selectedVariantIndex]?.quantity ?? 0) === 0 || product.status !== "active") {
       return;
     }
     setAddedToBag(true);
@@ -225,8 +229,11 @@ function ProductDetailContent({ id }: { id: string }) {
 
   const category =
     typeof product.categoryId === "string" ? null : product.categoryId;
-  const outOfStock = product.quantity === 0;
-  const lowStock = product.quantity > 0 && product.quantity <= 5;
+  const selectedVariant = product.variants[selectedVariantIndex] ?? product.variants[0];
+  const variantStock = selectedVariant?.quantity ?? 0;
+  const variantPrice = selectedVariant?.price ?? 0;
+  const outOfStock = !selectedVariant || variantStock === 0;
+  const lowStock = variantStock > 0 && variantStock <= 5;
   const isInactive = product.status !== "active";
   const canOrder = !outOfStock && !isInactive;
 
@@ -279,7 +286,7 @@ function ProductDetailContent({ id }: { id: string }) {
           <ProductGallery
             images={product.images}
             productName={product.name}
-            quantity={product.quantity}
+            quantity={variantStock}
           />
         </div>
 
@@ -312,7 +319,7 @@ function ProductDetailContent({ id }: { id: string }) {
             {/* Price & Stock status */}
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <p className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
-                {formatPrice(product.price)}
+                {formatPrice(variantPrice)}
               </p>
 
               {isInactive ? (
@@ -328,16 +335,29 @@ function ProductDetailContent({ id }: { id: string }) {
               ) : lowStock ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-warning">
                   <span className="size-1.5 rounded-full bg-warning" />
-                  Low stock · Only {product.quantity} left
+                  Low stock · Only {variantStock} left
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-success">
                   <span className="size-1.5 rounded-full bg-success" />
-                  In stock ({product.quantity} available)
+                  In stock ({variantStock} available)
                 </span>
               )}
             </div>
           </div>
+
+          {/* Variant selection */}
+          {product.variants.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+              <label htmlFor="product-variant" className="text-sm font-semibold text-text-primary">Choose a variant</label>
+              <select id="product-variant" value={selectedVariantIndex} onChange={(event) => { setSelectedVariantIndex(Number(event.target.value)); setSelectedQty(1); setAddedToBag(false); }} className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                {product.variants.map((variant, index) => (
+                  <option key={variant._id ?? variant.sku} value={index}>{Object.entries(variant.attributes).map(([key, value]) => `${key}: ${value}`).join(" · ")} — {variant.sku}{variant.quantity === 0 ? " (Out of stock)" : ""}</option>
+                ))}
+              </select>
+              {selectedVariant && <p className="text-xs text-text-secondary">SKU: <span className="font-semibold text-text-primary">{selectedVariant.sku}</span></p>}
+            </div>
+          )}
 
           {/* Description */}
           <div className="border-t border-border pt-5">
@@ -365,7 +385,7 @@ function ProductDetailContent({ id }: { id: string }) {
                 <p className="text-xs text-text-secondary">
                   {outOfStock
                     ? "No units available"
-                    : `${product.quantity} in stock`}
+                    : `${variantStock} in stock`}
                 </p>
               </div>
 
@@ -390,7 +410,7 @@ function ProductDetailContent({ id }: { id: string }) {
                 <button
                   type="button"
                   onClick={handleIncreaseQty}
-                  disabled={!canOrder || selectedQty >= product.quantity}
+                  disabled={!canOrder || selectedQty >= variantStock}
                   aria-label="Increase quantity"
                   className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-text-primary transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -406,7 +426,7 @@ function ProductDetailContent({ id }: { id: string }) {
                   Subtotal ({selectedQty} items)
                 </span>
                 <span className="font-semibold text-text-primary">
-                  {formatPrice(product.price * selectedQty)}
+                  {formatPrice(variantPrice * selectedQty)}
                 </span>
               </div>
             )}
@@ -512,7 +532,7 @@ function ProductDetailContent({ id }: { id: string }) {
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-text-secondary">Availability</dt>
                 <dd className="font-medium text-text-primary">
-                  {outOfStock ? "Out of stock" : `${product.quantity} units`}
+                  {outOfStock ? "Out of stock" : `${getProductStock(product)} units total`}
                 </dd>
               </div>
 

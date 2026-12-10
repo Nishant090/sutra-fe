@@ -1,7 +1,7 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 
-import type { Product } from "../types/product.type";
+import { getProductMaxPrice, getProductMinPrice, getProductStock, type Product } from "../types/product.type";
 
 interface ProductTableProps {
   products: Product[];
@@ -72,6 +72,9 @@ export default function ProductTable({
                   : product.categoryId?.name ?? "—";
 
               const firstImage = product.images?.[0]?.imageUrl;
+              const stock = getProductStock(product);
+              const minPrice = getProductMinPrice(product);
+              const maxPrice = getProductMaxPrice(product);
 
               return (
                 <tr
@@ -112,12 +115,12 @@ export default function ProductTable({
 
                   {/* Price */}
                   <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-text-primary">
-                    {product.price.toLocaleString()}
+                    {minPrice === maxPrice ? minPrice.toLocaleString() : `${minPrice.toLocaleString()} – ${maxPrice.toLocaleString()}`}<span className="ml-1 text-xs text-text-secondary">({product.variants.length} SKUs)</span>
                   </td>
 
                   {/* Stock */}
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-text-secondary">
-                    {product.quantity}
+                    {stock}
                   </td>
 
                   {/* Status */}

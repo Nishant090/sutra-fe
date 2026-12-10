@@ -22,7 +22,7 @@ import {
 } from "../../features/categories/api/category.api";
 import { getProducts } from "../../features/products/api/product.api";
 import type { Category } from "../../features/categories/types/category.type";
-import type { Product } from "../../features/products/types/product.type";
+import { getProductMinPrice, getProductStock, type Product } from "../../features/products/types/product.type";
 import { PATHS } from "../../routes/paths";
 
 type SortOption = "newest" | "price_asc" | "price_desc" | "name_asc";
@@ -107,7 +107,7 @@ function CategoryDetailContent({ id }: { id: string }) {
     const query = search.trim().toLowerCase();
 
     const filtered = products.filter((product) => {
-      if (inStockOnly && product.quantity === 0) return false;
+      if (inStockOnly && getProductStock(product) === 0) return false;
       if (!query) return true;
 
       return (
@@ -119,9 +119,9 @@ function CategoryDetailContent({ id }: { id: string }) {
 
     const sorted = [...filtered];
     if (sort === "price_asc") {
-      sorted.sort((a, b) => a.price - b.price);
+      sorted.sort((a, b) => getProductMinPrice(a) - getProductMinPrice(b));
     } else if (sort === "price_desc") {
-      sorted.sort((a, b) => b.price - a.price);
+      sorted.sort((a, b) => getProductMinPrice(b) - getProductMinPrice(a));
     } else if (sort === "name_asc") {
       sorted.sort((a, b) => a.name.localeCompare(b.name));
     } else {

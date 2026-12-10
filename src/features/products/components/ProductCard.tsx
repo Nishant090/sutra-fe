@@ -3,7 +3,7 @@ import { ArrowUpRight, Package } from "lucide-react";
 
 import { PATHS } from "../../../routes/paths";
 import { formatPrice } from "../../../lib/format";
-import type { Product } from "../types/product.type";
+import { getProductMinPrice, getProductStock, type Product } from "../types/product.type";
 
 interface ProductCardProps {
   product: Product;
@@ -12,8 +12,10 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const primaryImage = product.images[0]?.imageUrl;
   const secondaryImage = product.images[1]?.imageUrl;
-  const outOfStock = product.quantity === 0;
-  const lowStock = product.quantity > 0 && product.quantity <= 5;
+  const stock = getProductStock(product);
+  const minPrice = getProductMinPrice(product);
+  const outOfStock = stock === 0;
+  const lowStock = stock > 0 && stock <= 5;
 
   // categoryId is an object when the backend populated it, otherwise just an id
   const categoryName =
@@ -70,7 +72,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </span>
         ) : lowStock ? (
           <span className="absolute left-3 top-3 rounded-full border border-amber-200/80 bg-amber-50/95 px-2.5 py-1 text-[11px] font-semibold text-warning backdrop-blur-xs">
-            Only {product.quantity} left
+            Only {stock} left
           </span>
         ) : null}
 
@@ -105,7 +107,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-3">
           <div className="min-w-0">
             <p className="text-base font-bold tracking-tight text-primary">
-              {formatPrice(product.price)}
+              {product.variants.length > 1 ? `From ${formatPrice(minPrice)}` : formatPrice(minPrice)}
             </p>
             <p
               className={`mt-0.5 text-[11px] font-medium ${

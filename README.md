@@ -73,3 +73,33 @@ export default defineConfig([
 ])
 
 ```
+
+## SKU and product variants integration
+
+The product frontend now follows the backend product shape: each product owns a `variants` array, and each variant contains a unique SKU, an `attributes` object, a price, and a stock quantity.
+
+### Updated areas
+
+- `src/features/products/types/product.type.ts`: product and variant contracts plus price/stock helpers.
+- `src/features/products/schemas/product.schema.ts`: variant validation, duplicate SKU checks, and duplicate attribute-combination checks.
+- `src/features/products/api/product.api.ts`: sends `variants` as JSON in multipart FormData and keeps image uploads under the `images` field.
+- `src/features/products/components/ProductModal.tsx`: dynamic variant editor for create and edit, including SKU, attributes, price, and stock.
+- `src/features/products/components/ProductTable.tsx`: displays SKU count, price range, and summed stock.
+- Store product cards/catalog/category listings: derive stock and minimum price from variants.
+- Product detail page: lets the shopper select a variant and uses that variant's SKU, price, and stock for the displayed purchase controls.
+
+### Backend behavior to be aware of
+
+- At least one variant is required when creating a product.
+- SKUs must be unique across products; attribute combinations and SKUs must also be unique within a product.
+- Updating without new images retains the existing gallery. Selecting replacement images uploads a new gallery and replaces the existing one.
+- The current product detail page still uses the existing “bag / checkout coming soon” interaction; this integration does not add cart persistence or checkout APIs.
+
+### Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Before deployment, run `npm run build` and test create/edit/delete in the admin area plus variant selection on the public product detail page against the matching backend.

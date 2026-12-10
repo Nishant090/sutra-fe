@@ -14,7 +14,7 @@ import ProductTable from "../../features/products/components/ProductTable";
 import ProductModal from "../../features/products/components/ProductModal";
 
 import {
-  getProducts,
+  getAdminProducts,
   deleteProduct,
 } from "../../features/products/api/product.api";
 
@@ -39,7 +39,7 @@ export default function ProductsPage() {
       setLoading(true);
       setError("");
 
-      const data = await getProducts();
+      const data = await getAdminProducts();
       setProducts(data);
     } catch (error) {
       console.error("Failed to fetch products:", error);

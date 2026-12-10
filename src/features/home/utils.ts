@@ -1,6 +1,6 @@
 import { PATHS } from "../../routes/paths";
 import { formatPrice } from "../../lib/format";
-import type { Product } from "../products/types/product.type";
+import { getProductMinPrice, type Product } from "../products/types/product.type";
 import type { HeroSlide } from "./types";
 import { PRODUCT_SLIDE_BACKGROUNDS, WELCOME_SLIDE } from "./constants";
 
@@ -37,7 +37,7 @@ export function buildHeroSlides(products: Product[]): HeroSlide[] {
         secondaryCtaLabel: "View all arrivals",
         secondaryCtaTo: PATHS.products,
         imageUrl: product.images[0].imageUrl,
-        priceTag: formatPrice(product.price),
+        priceTag: formatPrice(getProductMinPrice(product)),
         background:
           PRODUCT_SLIDE_BACKGROUNDS[index % PRODUCT_SLIDE_BACKGROUNDS.length],
       };

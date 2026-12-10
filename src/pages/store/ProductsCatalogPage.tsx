@@ -14,7 +14,7 @@ import Button from "../../components/ui/Button";
 import ProductGrid from "../../features/products/components/ProductGrid";
 import { getProducts } from "../../features/products/api/product.api";
 import { getCategories } from "../../features/categories/api/category.api";
-import type { Product } from "../../features/products/types/product.type";
+import { getProductMinPrice, getProductStock, type Product } from "../../features/products/types/product.type";
 import type { Category } from "../../features/categories/types/category.type";
 import { PATHS } from "../../routes/paths";
 
@@ -112,7 +112,7 @@ export default function ProductsCatalogPage() {
         return false;
       }
 
-      if (inStockOnly && product.quantity === 0) {
+      if (inStockOnly && getProductStock(product) === 0) {
         return false;
       }
 
@@ -129,9 +129,9 @@ export default function ProductsCatalogPage() {
     const sorted = [...filtered];
 
     if (sort === "price_asc") {
-      sorted.sort((a, b) => a.price - b.price);
+      sorted.sort((a, b) => getProductMinPrice(a) - getProductMinPrice(b));
     } else if (sort === "price_desc") {
-      sorted.sort((a, b) => b.price - a.price);
+      sorted.sort((a, b) => getProductMinPrice(b) - getProductMinPrice(a));
     } else if (sort === "name_asc") {
       sorted.sort((a, b) => a.name.localeCompare(b.name));
     } else {

@@ -23,6 +23,19 @@ export async function getProducts(
   return response.data.products;
 }
 
+// Get all products for admin (including inactive)
+export async function getAdminProducts(
+  query: ProductQuery = {},
+): Promise<Product[]> {
+  const response = await api.get<ProductsResponse>(
+    "/api/v1/products/admin",
+    { params: query },
+  );
+
+  return response.data.products;
+}
+
+
 // Get one product by ID
 export async function getProductById(
   id: string,
@@ -56,12 +69,8 @@ function createProductFormData(
     formData.append("brand", data.brand);
   }
 
-  if (data.price !== undefined) {
-    formData.append("price", String(data.price));
-  }
-
-  if (data.quantity !== undefined) {
-    formData.append("quantity", String(data.quantity));
+  if (data.variants !== undefined) {
+    formData.append("variants", JSON.stringify(data.variants));
   }
 
   if (data.status !== undefined) {
