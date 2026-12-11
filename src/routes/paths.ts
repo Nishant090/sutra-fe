@@ -11,6 +11,7 @@ export const PATHS = {
   product: (id: string) => `/products/${id}`,
   categories: "/categories",
   category: (id: string) => `/categories/${id}`,
+  cart: "/cart",
 
   // Auth (only for logged-out visitors)
   login: "/login",

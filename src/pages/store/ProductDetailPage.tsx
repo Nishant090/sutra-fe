@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import axios from "axios";
 import {
   AlertTriangle,
@@ -17,6 +17,9 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
+
+import { useAuthStore } from "../../features/auth/store/auth.store";
+import { useCartStore } from "../../features/cart/store/cart.store";
 
 import Button from "../../components/ui/Button";
 import ButtonLink from "../../components/ui/ButtonLink";
@@ -57,6 +60,14 @@ function ProductDetailContent({ id }: { id: string }) {
   const [addedToBag, setAddedToBag] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const navigate = useNavigate();
+
+  const user = useAuthStore((state) => state.user);
+
+  const addItem = useCartStore((state) => state.addItem);
+  const isCartLoading = useCartStore((state) => state.isLoading);
+
+  const [cartError, setCartError] = useState("");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -155,12 +166,52 @@ function ProductDetailContent({ id }: { id: string }) {
     setAddedToBag(false);
   }
 
-  function handleAddToBag() {
-    if (!product || (product.variants[selectedVariantIndex]?.quantity ?? 0) === 0 || product.status !== "active") {
+
+  async function handleAddToBag() {
+    if (!product) return;
+
+    const selectedVariant = product.variants[selectedVariantIndex];
+
+    if (
+      !selectedVariant ||
+      selectedVariant.quantity < selectedQty ||
+      product.status !== "active"
+    ) {
       return;
     }
-    setAddedToBag(true);
+
+    // Customer must be logged in to use the cart
+    if (!user) {
+      navigate(PATHS.login);
+      return;
+    }
+
+    setCartError("");
+    setAddedToBag(false);
+
+    try {
+      await addItem({
+        productId: product._id,
+        variantSku: selectedVariant.sku,
+        quantity: selectedQty,
+      });
+
+      setAddedToBag(true);
+
+    } catch (error) {
+      console.error("Add to cart failed:", error);
+
+      if (axios.isAxiosError(error)) {
+        setCartError(
+          error.response?.data?.message ||
+          "Unable to add this item. Please try again."
+        );
+      } else {
+        setCartError("Something went wrong. Please try again.");
+      }
+    }
   }
+
 
   async function handleShare() {
     const shareUrl = window.location.href;
@@ -433,15 +484,26 @@ function ProductDetailContent({ id }: { id: string }) {
 
             {/* Action buttons */}
             <div className="flex flex-col gap-2.5">
+
+              {cartError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-danger/20 bg-red-50 px-3 py-2 text-sm text-danger"
+                >
+                  {cartError}
+                </div>
+              )}
+
               <Button
                 size="lg"
                 fullWidth
+                loading={isCartLoading}
                 disabled={!canOrder}
                 variant={addedToBag ? "success" : "primary"}
                 leftIcon={
                   addedToBag ? <Check size={18} /> : <ShoppingBag size={18} />
                 }
-                onClick={handleAddToBag}
+                onClick={() => void handleAddToBag()}
               >
                 {isInactive
                   ? "Currently unavailable"
@@ -451,6 +513,7 @@ function ProductDetailContent({ id }: { id: string }) {
                       ? "Added to bag"
                       : "Add to bag"}
               </Button>
+
 
               <div className="grid grid-cols-2 gap-2.5">
                 <Button

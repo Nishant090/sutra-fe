@@ -14,6 +14,7 @@ import ProductsCatalogPage from "../pages/store/ProductsCatalogPage";
 import ProductDetailPage from "../pages/store/ProductDetailPage";
 import CategoriesCatalogPage from "../pages/store/CategoriesCatalogPage";
 import CategoryDetailPage from "../pages/store/CategoryDetailPage";
+import CartPage from "../pages/store/CartPage";
 
 // Auth pages
 import Login from "../pages/auth/Login";
@@ -86,6 +87,7 @@ export default function AppRoutes() {
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path={PATHS.categories} element={<CategoriesCatalogPage />} />
         <Route path="/categories/:id" element={<CategoryDetailPage />} />
+        <Route path={PATHS.cart} element={<CartPage />} />
       </Route>
 
       {/* 2. Login and registration */}

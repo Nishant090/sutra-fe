@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ShoppingBag,
   X,
 } from "lucide-react";
 
@@ -14,6 +15,7 @@ import { PATHS } from "../../routes/paths";
 import { logoutUser } from "../../features/auth/api/auth.api";
 import { useAuthStore } from "../../features/auth/store/auth.store";
 import { getCategories } from "../../features/categories/api/category.api";
+import { useCartStore } from "../../features/cart/store/cart.store";
 import type { Category } from "../../features/categories/types/category.type";
 
 const NAV_LINKS = [
@@ -30,6 +32,10 @@ export default function StoreHeader() {
 
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const cart = useCartStore((state) => state.cart);
+
+  const cartCount =
+    cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
   useEffect(() => {
     let ignore = false;
@@ -51,6 +57,14 @@ export default function StoreHeader() {
       ignore = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      void useCartStore.getState().fetchCart().catch(() => { });
+    } else {
+      useCartStore.getState().resetCart();
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!categoriesOpen) return;
@@ -85,15 +99,15 @@ export default function StoreHeader() {
     } finally {
       // Then clear the saved user in the browser
       logout();
+      useCartStore.getState().resetCart();
       setMenuOpen(false);
     }
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm transition-colors ${
-      isActive
-        ? "bg-primary-light/70 font-semibold text-primary"
-        : "text-text-secondary hover:bg-slate-100/70 hover:text-text-primary"
+    `rounded-lg px-3 py-2 text-sm transition-colors ${isActive
+      ? "bg-primary-light/70 font-semibold text-primary"
+      : "text-text-secondary hover:bg-slate-100/70 hover:text-text-primary"
     }`;
 
   return (
@@ -151,9 +165,8 @@ export default function StoreHeader() {
                 >
                   <ChevronDown
                     size={14}
-                    className={`transition-transform duration-200 ${
-                      categoriesOpen ? "rotate-180" : ""
-                    }`}
+                    className={`transition-transform duration-200 ${categoriesOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
               )}
@@ -205,6 +218,19 @@ export default function StoreHeader() {
 
         {/* Desktop account area */}
         <div className="hidden items-center gap-2 md:flex">
+          <Link
+            to={PATHS.cart}
+            aria-label={`Shopping bag with ${cartCount} items`}
+            className="relative flex size-10 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-background hover:text-primary"
+          >
+            <ShoppingBag size={20} />
+
+            {cartCount > 0 && (
+              <span className="absolute right-0 top-0 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </Link>
           {user ? (
             <>
               {user.role === "admin" && (
@@ -254,6 +280,19 @@ export default function StoreHeader() {
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
+      <Link
+        to={PATHS.cart}
+        aria-label={`Shopping bag with ${cartCount} items`}
+        className="relative flex size-10 items-center justify-center rounded-lg text-text-secondary hover:bg-background md:hidden"
+      >
+        <ShoppingBag size={20} />
+
+        {cartCount > 0 && (
+          <span className="absolute right-0 top-0 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+            {cartCount > 99 ? "99+" : cartCount}
+          </span>
+        )}
+      </Link>
 
       {/* Mobile menu */}
       {menuOpen && (
