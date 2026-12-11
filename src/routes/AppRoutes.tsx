@@ -18,6 +18,7 @@ import CartPage from "../pages/store/CartPage";
 import CheckoutPage from "../pages/store/CheckoutPage";
 import OrdersPage from "../pages/store/OrdersPage";
 import OrderDetailPage from "../pages/store/OrderDetailPage";
+import KhaltiReturnPage from "../pages/store/KhaltiReturnPage";
 
 // Auth pages
 import Login from "../pages/auth/Login";
@@ -114,6 +115,7 @@ export default function AppRoutes() {
           <Route path={PATHS.checkout} element={<CheckoutPage />} />
           <Route path={PATHS.orders} element={<OrdersPage />} />
           <Route path="/orders/:orderId" element={<OrderDetailPage />} />
+          <Route path={PATHS.khaltiReturn} element={<KhaltiReturnPage />} />
         </Route>
       </Route>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
 
@@ -9,7 +9,11 @@ import FormField from "../../components/ui/form/FormField";
 import Input from "../../components/ui/form/Input";
 import { useAuthStore } from "../../features/auth/store/auth.store";
 import { useCartStore } from "../../features/cart/store/cart.store";
-import { createOrder, getOrderError } from "../../features/orders/api/order.api";
+import {
+  createOrder,
+  getOrderError,
+  startKhaltiPayment,
+} from "../../features/orders/api/order.api";
 import { PROVINCES, SHIPPING_FEE } from "../../features/orders/constants";
 import {
   checkoutSchema,
@@ -28,10 +32,13 @@ export default function CheckoutPage() {
   const fetchCart = useCartStore((state) => state.fetchCart);
 
   const [serverError, setServerError] = useState("");
+  // Stays true while the browser is leaving for Khalti
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -48,6 +55,8 @@ export default function CheckoutPage() {
     },
   });
 
+  const selectedMethod = useWatch({ control, name: "paymentMethod" });
+
   // Always show the latest cart, prices and stock
   useEffect(() => {
     void fetchCart().catch(() => {});
@@ -62,7 +71,32 @@ export default function CheckoutPage() {
     try {
       const order = await createOrder({ shippingAddress, paymentMethod });
 
-      // Go to the confirmation page, then refresh the cart
+      // Khalti: the order exists but is unpaid, so send the customer to
+      // Khalti. The cart stays until the payment is confirmed.
+      if (paymentMethod === "khalti") {
+        try {
+          const { paymentUrl } = await startKhaltiPayment(order._id);
+
+          if (paymentUrl) {
+            setIsRedirecting(true);
+            window.location.assign(paymentUrl);
+            return;
+          }
+        } catch (error: unknown) {
+          // The order is saved. Show it with a "Pay with Khalti" button
+          // so the customer can try again.
+          navigate(PATHS.order(order._id), {
+            replace: true,
+            state: { paymentError: getOrderError(error) },
+          });
+          return;
+        }
+
+        navigate(PATHS.order(order._id), { replace: true });
+        return;
+      }
+
+      // COD: go to the confirmation page, then refresh the cart
       // (the backend emptied it) so the header count updates.
       navigate(PATHS.order(order._id), {
         replace: true,
@@ -267,13 +301,11 @@ export default function CheckoutPage() {
                 </span>
               </label>
 
-              {/* Khalti is built in the next step */}
-              <label className="flex cursor-not-allowed items-start gap-3 rounded-xl border border-border p-4 opacity-60">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary-light/40">
                 <input
+                  {...register("paymentMethod")}
                   type="radio"
-                  name="paymentMethod"
                   value="khalti"
-                  disabled
                   className="mt-1"
                 />
 
@@ -282,7 +314,7 @@ export default function CheckoutPage() {
                     Khalti
                   </span>
                   <span className="block text-xs text-text-secondary">
-                    Online payment — coming soon.
+                    Pay online with your Khalti wallet or mobile banking.
                   </span>
                 </span>
               </label>
@@ -386,14 +418,16 @@ export default function CheckoutPage() {
             fullWidth
             size="lg"
             className="mt-6"
-            loading={isSubmitting}
+            loading={isSubmitting || isRedirecting}
             disabled={hasStockIssue}
           >
-            Place order
+            {selectedMethod === "khalti" ? "Continue to Khalti" : "Place order"}
           </Button>
 
           <p className="mt-3 text-center text-xs text-text-secondary">
-            You will pay {formatPrice(total)} in cash on delivery.
+            {selectedMethod === "khalti"
+              ? `You will pay ${formatPrice(total)} securely on Khalti.`
+              : `You will pay ${formatPrice(total)} in cash on delivery.`}
           </p>
         </aside>
       </div>

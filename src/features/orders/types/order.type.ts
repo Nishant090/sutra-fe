@@ -66,6 +66,14 @@ export interface OrderResponse {
   order: Order;
 }
 
+export interface StartKhaltiResponse {
+  success: boolean;
+  message: string;
+  order: Order;
+  // null when the payment was already received
+  paymentUrl: string | null;
+}
+
 export interface OrdersResponse {
   success: boolean;
   message: string;

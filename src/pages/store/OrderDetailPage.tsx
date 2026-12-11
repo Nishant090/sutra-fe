@@ -3,7 +3,11 @@ import { Link, useLocation, useParams } from "react-router";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 import Button from "../../components/ui/Button";
-import { getMyOrder, getOrderError } from "../../features/orders/api/order.api";
+import {
+  getMyOrder,
+  getOrderError,
+  startKhaltiPayment,
+} from "../../features/orders/api/order.api";
 import OrderStatusBadge from "../../features/orders/components/OrderStatusBadge";
 import {
   PAYMENT_METHOD_LABEL,
@@ -18,12 +22,18 @@ export default function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
   const location = useLocation();
 
-  const justPlaced =
-    (location.state as { justPlaced?: boolean } | null)?.justPlaced === true;
+  const navState = location.state as {
+    justPlaced?: boolean;
+    paymentError?: string;
+  } | null;
+
+  const justPlaced = navState?.justPlaced === true;
 
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [payError, setPayError] = useState(navState?.paymentError ?? "");
+  const [isPaying, setIsPaying] = useState(false);
 
   useEffect(() => {
     const id = orderId;
@@ -48,6 +58,30 @@ export default function OrderDetailPage() {
       ignore = true;
     };
   }, [orderId]);
+
+  // Send the customer to Khalti to pay for this order
+  async function handlePayWithKhalti() {
+    if (!order) return;
+
+    setIsPaying(true);
+    setPayError("");
+
+    try {
+      const result = await startKhaltiPayment(order._id);
+
+      if (result.paymentUrl) {
+        window.location.assign(result.paymentUrl);
+        return; // keep the button loading while the browser leaves
+      }
+
+      // The payment had already arrived
+      setOrder(result.order);
+    } catch (err: unknown) {
+      setPayError(getOrderError(err));
+    }
+
+    setIsPaying(false);
+  }
 
   if (isLoading) {
     return (
@@ -91,7 +125,7 @@ export default function OrderDetailPage() {
           <p className="mt-2 text-sm text-text-secondary">
             {order.payment.method === "cod"
               ? `Please keep ${formatPrice(order.totalAmount)} ready. You will pay in cash when your order arrives.`
-              : "We have received your order."}
+              : "Your payment was received. We will start preparing your order."}
           </p>
         </div>
       )}
@@ -116,6 +150,51 @@ export default function OrderDetailPage() {
 
         <OrderStatusBadge status={order.status} />
       </div>
+
+      {/* Khalti order that is still unpaid */}
+      {order.payment.method === "khalti" &&
+        order.status === "pending" &&
+        order.payment.status !== "paid" && (
+          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
+            <h3 className="font-semibold text-text-primary">
+              Payment pending
+            </h3>
+
+            <p className="mt-1 text-sm text-text-secondary">
+              Your order is saved but not paid yet. Pay{" "}
+              {formatPrice(order.totalAmount)} with Khalti to confirm it.
+            </p>
+
+            {payError && (
+              <p role="alert" className="mt-3 text-sm text-danger">
+                {payError}
+              </p>
+            )}
+
+            <Button
+              className="mt-4"
+              loading={isPaying}
+              onClick={() => void handlePayWithKhalti()}
+            >
+              Pay with Khalti
+            </Button>
+          </div>
+        )}
+
+      {/* Paid, but the item sold out while paying */}
+      {order.status === "cancelled" && order.payment.status === "paid" && (
+        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-5">
+          <h3 className="font-semibold text-danger">
+            Order cancelled, refund on the way
+          </h3>
+
+          <p className="mt-1 text-sm text-text-secondary">
+            Your payment was received, but an item sold out before we could
+            confirm your order. We will refund {formatPrice(order.totalAmount)}{" "}
+            to your Khalti account.
+          </p>
+        </div>
+      )}
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="rounded-xl border border-border bg-surface p-5">

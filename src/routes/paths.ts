@@ -17,6 +17,7 @@ export const PATHS = {
   checkout: "/checkout",
   orders: "/orders",
   order: (id: string) => `/orders/${id}`,
+  khaltiReturn: "/payment/khalti/return", // Khalti sends customers back here
 
   // Auth (only for logged-out visitors)
   login: "/login",

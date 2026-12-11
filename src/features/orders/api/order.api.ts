@@ -7,7 +7,8 @@ import type {
   Order,
   OrderResponse,
   OrdersResponse,
-} from "../types/order.type.ts";
+  StartKhaltiResponse,
+} from "../types/order.type";
 
 // Place an order from the customer's cart
 export async function createOrder(data: CreateOrderData): Promise<Order> {
@@ -26,6 +27,32 @@ export async function getMyOrders(): Promise<Order[]> {
 // One order of the logged-in customer
 export async function getMyOrder(orderId: string): Promise<Order> {
   const response = await api.get<OrderResponse>(`/api/v1/orders/${orderId}`);
+
+  return response.data.order;
+}
+
+// Ask the backend for a Khalti payment page for this order.
+// paymentUrl is where we send the customer (null = already paid).
+export async function startKhaltiPayment(
+  orderId: string
+): Promise<{ order: Order; paymentUrl: string | null }> {
+  const response = await api.post<StartKhaltiResponse>(
+    `/api/v1/orders/${orderId}/khalti/initiate`
+  );
+
+  return {
+    order: response.data.order,
+    paymentUrl: response.data.paymentUrl,
+  };
+}
+
+// After Khalti sends the customer back, the backend checks with Khalti
+// whether the money really arrived.
+export async function verifyKhaltiPayment(pidx: string): Promise<Order> {
+  const response = await api.post<OrderResponse>(
+    "/api/v1/orders/khalti/verify",
+    { pidx }
+  );
 
   return response.data.order;
 }
