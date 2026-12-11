@@ -33,7 +33,7 @@ export const checkoutSchema = z.object({
 
   landmark: z.string().trim().max(200, "Landmark is too long"),
 
-  paymentMethod: z.enum(["khalti", "cod"]),
+  paymentMethod: z.enum(["khalti", "paybridge", "cod"]),
 });
 
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;

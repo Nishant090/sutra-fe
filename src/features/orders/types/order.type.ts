@@ -1,6 +1,11 @@
-export type PaymentMethod = "khalti" | "cod";
+export type PaymentMethod = "khalti" | "paybridge" | "cod";
 
-export type PaymentStatus = "pending" | "initiated" | "paid" | "failed";
+export type PaymentStatus =
+  | "pending"
+  | "initiated"
+  | "paid"
+  | "failed"
+  | "refunded";
 
 export type OrderStatus =
   | "pending"
@@ -35,8 +40,12 @@ export interface OrderPayment {
   method: PaymentMethod;
   status: PaymentStatus;
   pidx: string | null;
+  sessionId: string | null;
+  // The wallet the customer used (esewa, khalti, fonepay)
+  provider: string | null;
   transactionId: string | null;
   paidAt: string | null;
+  refundedAt: string | null;
 }
 
 export interface Order {
@@ -64,6 +73,41 @@ export interface OrderResponse {
   success: boolean;
   message: string;
   order: Order;
+}
+
+// ----- Admin -----
+
+// The customer details the backend adds to an order for admins
+export interface OrderCustomer {
+  _id: string;
+  name: string;
+  email: string;
+}
+
+// For admins, userId is replaced by the customer's name and email
+// (null if that user was deleted).
+export interface AdminOrder extends Omit<Order, "userId"> {
+  userId: OrderCustomer | null;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface AdminOrdersResponse {
+  success: boolean;
+  message: string;
+  orders: AdminOrder[];
+  pagination: Pagination;
+}
+
+export interface AdminOrderResponse {
+  success: boolean;
+  message: string;
+  order: AdminOrder;
 }
 
 export interface StartKhaltiResponse {

@@ -13,6 +13,7 @@ import {
   createOrder,
   getOrderError,
   startKhaltiPayment,
+  startPaybridgePayment,
 } from "../../features/orders/api/order.api";
 import { PROVINCES, SHIPPING_FEE } from "../../features/orders/constants";
 import {
@@ -32,7 +33,7 @@ export default function CheckoutPage() {
   const fetchCart = useCartStore((state) => state.fetchCart);
 
   const [serverError, setServerError] = useState("");
-  // Stays true while the browser is leaving for Khalti
+  // Stays true while the browser is leaving for the payment page
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   const {
@@ -71,11 +72,16 @@ export default function CheckoutPage() {
     try {
       const order = await createOrder({ shippingAddress, paymentMethod });
 
-      // Khalti: the order exists but is unpaid, so send the customer to
-      // Khalti. The cart stays until the payment is confirmed.
-      if (paymentMethod === "khalti") {
+      // Online payment: the order exists but is unpaid, so send the customer
+      // to the payment page. The cart stays until the payment is confirmed.
+      if (paymentMethod !== "cod") {
         try {
-          const { paymentUrl } = await startKhaltiPayment(order._id);
+          const start =
+            paymentMethod === "khalti"
+              ? startKhaltiPayment
+              : startPaybridgePayment;
+
+          const { paymentUrl } = await start(order._id);
 
           if (paymentUrl) {
             setIsRedirecting(true);
@@ -83,7 +89,7 @@ export default function CheckoutPage() {
             return;
           }
         } catch (error: unknown) {
-          // The order is saved. Show it with a "Pay with Khalti" button
+          // The order is saved. Show it with a "Pay now" button
           // so the customer can try again.
           navigate(PATHS.order(order._id), {
             replace: true,
@@ -305,16 +311,16 @@ export default function CheckoutPage() {
                 <input
                   {...register("paymentMethod")}
                   type="radio"
-                  value="khalti"
+                  value="paybridge"
                   className="mt-1"
                 />
 
                 <span>
                   <span className="block text-sm font-semibold text-text-primary">
-                    Khalti
+                    Pay online
                   </span>
                   <span className="block text-xs text-text-secondary">
-                    Pay online with your Khalti wallet or mobile banking.
+                    eSewa, Khalti or Fonepay. You choose on the next page.
                   </span>
                 </span>
               </label>
@@ -421,13 +427,13 @@ export default function CheckoutPage() {
             loading={isSubmitting || isRedirecting}
             disabled={hasStockIssue}
           >
-            {selectedMethod === "khalti" ? "Continue to Khalti" : "Place order"}
+            {selectedMethod === "cod" ? "Place order" : "Continue to payment"}
           </Button>
 
           <p className="mt-3 text-center text-xs text-text-secondary">
-            {selectedMethod === "khalti"
-              ? `You will pay ${formatPrice(total)} securely on Khalti.`
-              : `You will pay ${formatPrice(total)} in cash on delivery.`}
+            {selectedMethod === "cod"
+              ? `You will pay ${formatPrice(total)} in cash on delivery.`
+              : `You will pay ${formatPrice(total)} securely on the next page.`}
           </p>
         </aside>
       </div>

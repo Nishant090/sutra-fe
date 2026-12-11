@@ -4,13 +4,16 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 import Button from "../../components/ui/Button";
 import {
+  cancelMyOrder,
   getMyOrder,
   getOrderError,
   startKhaltiPayment,
+  startPaybridgePayment,
 } from "../../features/orders/api/order.api";
 import OrderStatusBadge from "../../features/orders/components/OrderStatusBadge";
 import {
   PAYMENT_METHOD_LABEL,
+  PAYMENT_PROVIDER_LABEL,
   PAYMENT_STATUS_LABEL,
 } from "../../features/orders/constants";
 import type { Order } from "../../features/orders/types/order.type";
@@ -34,6 +37,9 @@ export default function OrderDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [payError, setPayError] = useState(navState?.paymentError ?? "");
   const [isPaying, setIsPaying] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     const id = orderId;
@@ -59,15 +65,20 @@ export default function OrderDetailPage() {
     };
   }, [orderId]);
 
-  // Send the customer to Khalti to pay for this order
-  async function handlePayWithKhalti() {
+  // Send the customer to the payment page for this order
+  async function handlePay() {
     if (!order) return;
 
     setIsPaying(true);
     setPayError("");
 
     try {
-      const result = await startKhaltiPayment(order._id);
+      const start =
+        order.payment.method === "khalti"
+          ? startKhaltiPayment
+          : startPaybridgePayment;
+
+      const result = await start(order._id);
 
       if (result.paymentUrl) {
         window.location.assign(result.paymentUrl);
@@ -81,6 +92,24 @@ export default function OrderDetailPage() {
     }
 
     setIsPaying(false);
+  }
+
+  // Cancel this order (the backend puts the stock back)
+  async function handleCancel() {
+    if (!order) return;
+
+    setIsCancelling(true);
+    setCancelError("");
+
+    try {
+      const updated = await cancelMyOrder(order._id);
+      setOrder(updated);
+      setShowCancelConfirm(false);
+    } catch (err: unknown) {
+      setCancelError(getOrderError(err));
+    }
+
+    setIsCancelling(false);
   }
 
   if (isLoading) {
@@ -151,8 +180,57 @@ export default function OrderDetailPage() {
         <OrderStatusBadge status={order.status} />
       </div>
 
-      {/* Khalti order that is still unpaid */}
-      {order.payment.method === "khalti" &&
+      {/* Cancel: only while pending and not paid */}
+      {order.status === "pending" && order.payment.status !== "paid" && (
+        <div className="mt-6">
+          {showCancelConfirm ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-5">
+              <h3 className="font-semibold text-text-primary">
+                Cancel this order?
+              </h3>
+
+              <p className="mt-1 text-sm text-text-secondary">
+                This cannot be undone. You can place a new order any time.
+              </p>
+
+              {cancelError && (
+                <p role="alert" className="mt-3 text-sm text-danger">
+                  {cancelError}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button
+                  variant="danger"
+                  loading={isCancelling}
+                  onClick={() => void handleCancel()}
+                >
+                  Yes, cancel order
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  disabled={isCancelling}
+                  onClick={() => setShowCancelConfirm(false)}
+                >
+                  Keep order
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowCancelConfirm(true)}
+              className="text-sm text-danger underline underline-offset-2 hover:opacity-80"
+            >
+              Cancel this order
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Online order that is still unpaid */}
+      {order.payment.method !== "cod" &&
         order.status === "pending" &&
         order.payment.status !== "paid" && (
           <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
@@ -162,7 +240,7 @@ export default function OrderDetailPage() {
 
             <p className="mt-1 text-sm text-text-secondary">
               Your order is saved but not paid yet. Pay{" "}
-              {formatPrice(order.totalAmount)} with Khalti to confirm it.
+              {formatPrice(order.totalAmount)} online to confirm it.
             </p>
 
             {payError && (
@@ -174,9 +252,9 @@ export default function OrderDetailPage() {
             <Button
               className="mt-4"
               loading={isPaying}
-              onClick={() => void handlePayWithKhalti()}
+              onClick={() => void handlePay()}
             >
-              Pay with Khalti
+              Pay now
             </Button>
           </div>
         )}
@@ -191,7 +269,7 @@ export default function OrderDetailPage() {
           <p className="mt-1 text-sm text-text-secondary">
             Your payment was received, but an item sold out before we could
             confirm your order. We will refund {formatPrice(order.totalAmount)}{" "}
-            to your Khalti account.
+            to the account you paid from.
           </p>
         </div>
       )}
@@ -230,6 +308,14 @@ export default function OrderDetailPage() {
               {PAYMENT_METHOD_LABEL[order.payment.method]}
             </p>
             <p>{PAYMENT_STATUS_LABEL[order.payment.status]}</p>
+
+            {order.payment.provider && (
+              <p className="text-xs text-text-secondary">
+                via{" "}
+                {PAYMENT_PROVIDER_LABEL[order.payment.provider] ??
+                  order.payment.provider}
+              </p>
+            )}
           </div>
         </div>
       </div>

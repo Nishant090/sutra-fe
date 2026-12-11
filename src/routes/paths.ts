@@ -18,6 +18,7 @@ export const PATHS = {
   orders: "/orders",
   order: (id: string) => `/orders/${id}`,
   khaltiReturn: "/payment/khalti/return", // Khalti sends customers back here
+  paybridgeReturn: "/payment/paybridge/return", // PayBridgeNP sends customers back here
 
   // Auth (only for logged-out visitors)
   login: "/login",
@@ -28,4 +29,6 @@ export const PATHS = {
   admin: "/admin",
   adminCategories: "/admin/categories",
   adminProducts: "/admin/products",
+  adminOrders: "/admin/orders",
+  adminOrder: (id: string) => `/admin/orders/${id}`,
 } as const;

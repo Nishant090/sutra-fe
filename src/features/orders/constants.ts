@@ -38,6 +38,14 @@ export const ORDER_STATUS_STYLE: Record<OrderStatus, string> = {
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   cod: "Cash on Delivery",
   khalti: "Khalti",
+  paybridge: "Online payment",
+};
+
+// The wallet used for an online payment
+export const PAYMENT_PROVIDER_LABEL: Record<string, string> = {
+  esewa: "eSewa",
+  khalti: "Khalti",
+  fonepay: "Fonepay",
 };
 
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
@@ -45,4 +53,5 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   initiated: "Payment in progress",
   paid: "Paid",
   failed: "Payment failed",
+  refunded: "Refunded",
 };

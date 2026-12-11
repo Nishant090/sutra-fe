@@ -19,6 +19,7 @@ import CheckoutPage from "../pages/store/CheckoutPage";
 import OrdersPage from "../pages/store/OrdersPage";
 import OrderDetailPage from "../pages/store/OrderDetailPage";
 import KhaltiReturnPage from "../pages/store/KhaltiReturnPage";
+import PaybridgeReturnPage from "../pages/store/PaybridgeReturnPage";
 
 // Auth pages
 import Login from "../pages/auth/Login";
@@ -29,6 +30,8 @@ import VerifyEmail from "../pages/auth/VerifyEmail";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesPage from "../pages/admin/CategoriesPage";
 import ProductsPage from "../pages/admin/ProductsPage";
+import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
+import AdminOrderDetailPage from "../pages/admin/AdminOrderDetailPage";
 
 /* ------------------------------------------------------------------
    Route guards
@@ -116,6 +119,10 @@ export default function AppRoutes() {
           <Route path={PATHS.orders} element={<OrdersPage />} />
           <Route path="/orders/:orderId" element={<OrderDetailPage />} />
           <Route path={PATHS.khaltiReturn} element={<KhaltiReturnPage />} />
+          <Route
+            path={PATHS.paybridgeReturn}
+            element={<PaybridgeReturnPage />}
+          />
         </Route>
       </Route>
 
@@ -135,6 +142,11 @@ export default function AppRoutes() {
           <Route path={PATHS.admin} element={<AdminDashboard />} />
           <Route path={PATHS.adminCategories} element={<CategoriesPage />} />
           <Route path={PATHS.adminProducts} element={<ProductsPage />} />
+          <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
+          <Route
+            path="/admin/orders/:orderId"
+            element={<AdminOrderDetailPage />}
+          />
         </Route>
       </Route>
 

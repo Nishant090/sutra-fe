@@ -1,11 +1,12 @@
 import { NavLink } from "react-router";
-import {   LogOut, NotebookDot, Package } from "lucide-react";
+import { ClipboardList, LogOut, NotebookDot, Package } from "lucide-react";
 import { useAuthStore } from "../../features/auth/store/auth.store";
 
 const NAV_ITEMS = [
   { to: "/admin/categories", label: "Categories", icon: NotebookDot },
   { to: "/admin/products", label: "Products", icon: Package },
-  // Add more items here later (Orders, Users, ...)
+  { to: "/admin/orders", label: "Orders", icon: ClipboardList },
+  // Add more items here later (Users, ...)
 ];
 
 type AdminSidebarProps = {

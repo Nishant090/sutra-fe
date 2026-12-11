@@ -31,6 +31,15 @@ export async function getMyOrder(orderId: string): Promise<Order> {
   return response.data.order;
 }
 
+// Cancel one of my orders (only works while it is still pending)
+export async function cancelMyOrder(orderId: string): Promise<Order> {
+  const response = await api.post<OrderResponse>(
+    `/api/v1/orders/${orderId}/cancel`
+  );
+
+  return response.data.order;
+}
+
 // Ask the backend for a Khalti payment page for this order.
 // paymentUrl is where we send the customer (null = already paid).
 export async function startKhaltiPayment(
@@ -44,6 +53,34 @@ export async function startKhaltiPayment(
     order: response.data.order,
     paymentUrl: response.data.paymentUrl,
   };
+}
+
+// Ask the backend for an online payment page (eSewa, Khalti or Fonepay,
+// through PayBridgeNP). paymentUrl is where we send the customer.
+export async function startPaybridgePayment(
+  orderId: string
+): Promise<{ order: Order; paymentUrl: string | null }> {
+  const response = await api.post<StartKhaltiResponse>(
+    `/api/v1/orders/${orderId}/paybridge/initiate`
+  );
+
+  return {
+    order: response.data.order,
+    paymentUrl: response.data.paymentUrl,
+  };
+}
+
+// After PayBridgeNP sends the customer back, the backend checks with
+// PayBridgeNP whether the money really arrived.
+export async function verifyPaybridgePayment(
+  sessionId: string
+): Promise<Order> {
+  const response = await api.post<OrderResponse>(
+    "/api/v1/orders/paybridge/verify",
+    { sessionId }
+  );
+
+  return response.data.order;
 }
 
 // After Khalti sends the customer back, the backend checks with Khalti
