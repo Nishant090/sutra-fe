@@ -13,6 +13,11 @@ export const PATHS = {
   category: (id: string) => `/categories/${id}`,
   cart: "/cart",
 
+  // Checkout and orders (logged-in customers only)
+  checkout: "/checkout",
+  orders: "/orders",
+  order: (id: string) => `/orders/${id}`,
+
   // Auth (only for logged-out visitors)
   login: "/login",
   register: "/register",

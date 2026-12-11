@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import {
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 
 import Button from "../../components/ui/Button";
+import ButtonLink from "../../components/ui/ButtonLink";
 import { useAuthStore } from "../../features/auth/store/auth.store";
 import { useCartStore } from "../../features/cart/store/cart.store";
 import { formatPrice } from "../../lib/format";
@@ -287,14 +287,14 @@ export default function CartPage() {
               </span>
             </div>
 
-            <Button
+            <ButtonLink
+              to={PATHS.checkout}
               fullWidth
               size="lg"
               className="mt-6"
-              disabled
             >
-              Checkout — coming next
-            </Button>
+              Proceed to checkout
+            </ButtonLink>
 
             <p className="mt-3 text-center text-xs text-text-secondary">
               Shipping and payment will be calculated during checkout.

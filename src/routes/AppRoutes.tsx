@@ -15,6 +15,9 @@ import ProductDetailPage from "../pages/store/ProductDetailPage";
 import CategoriesCatalogPage from "../pages/store/CategoriesCatalogPage";
 import CategoryDetailPage from "../pages/store/CategoryDetailPage";
 import CartPage from "../pages/store/CartPage";
+import CheckoutPage from "../pages/store/CheckoutPage";
+import OrdersPage from "../pages/store/OrdersPage";
+import OrderDetailPage from "../pages/store/OrderDetailPage";
 
 // Auth pages
 import Login from "../pages/auth/Login";
@@ -45,6 +48,23 @@ function GuestOnly() {
 
   if (isAuthenticated && user) {
     return <Navigate to={ROLE_HOME[user.role]} replace />;
+  }
+
+  return <Outlet />;
+}
+
+// Only logged-in customers (checkout and orders)
+function LoggedInOnly() {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
+
+  if (isCheckingAuth) {
+    return <p className="p-8 text-center">Checking session...</p>;
+  }
+
+  if (!isAuthenticated || !user) {
+    return <Navigate to={PATHS.login} replace />;
   }
 
   return <Outlet />;
@@ -88,6 +108,13 @@ export default function AppRoutes() {
         <Route path={PATHS.categories} element={<CategoriesCatalogPage />} />
         <Route path="/categories/:id" element={<CategoryDetailPage />} />
         <Route path={PATHS.cart} element={<CartPage />} />
+
+        {/* Logged-in customers only */}
+        <Route element={<LoggedInOnly />}>
+          <Route path={PATHS.checkout} element={<CheckoutPage />} />
+          <Route path={PATHS.orders} element={<OrdersPage />} />
+          <Route path="/orders/:orderId" element={<OrderDetailPage />} />
+        </Route>
       </Route>
 
       {/* 2. Login and registration */}
