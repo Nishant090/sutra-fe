@@ -1,4 +1,3 @@
-
 import axios, { type InternalAxiosRequestConfig } from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -68,9 +67,13 @@ api.interceptors.response.use(
       return api(originalRequest);
     } catch (refreshError) {
       // Refresh failed: the session can no longer be renewed.
-      if (window.location.pathname !== "/login") {
-        window.location.assign("/login");
-      }
+      //
+      // We do NOT force a redirect to /login here. That broke every public
+      // page (shop, reset password, verify email) for logged-out visitors.
+      // Instead we tell the app (see App.tsx), which logs the user out.
+      // The route guards in AppRoutes.tsx then send people to /login only
+      // when they are on a page that needs an account.
+      window.dispatchEvent(new Event("auth:expired"));
 
       return Promise.reject(refreshError);
     }

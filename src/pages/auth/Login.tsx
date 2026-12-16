@@ -88,6 +88,15 @@ export default function Login() {
             error={errors.password?.message}
           />
 
+          <div className="-mt-2 text-right">
+            <Link
+              to="/forgot-password"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
           {serverError && (
             <p
               role="alert"

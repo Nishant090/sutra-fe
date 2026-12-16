@@ -110,3 +110,36 @@ export function getVerifyError(error: unknown): string {
 
   return "An unexpected error occurred. Please try again.";
 }
+
+// Ask for a password reset email
+export async function forgotPassword(email: string): Promise<void> {
+  await api.post("/api/v1/auth/forgot-password", { email });
+}
+
+// Set a new password using the token from the email link
+export async function resetPassword(
+  token: string,
+  password: string,
+): Promise<void> {
+  await api.post(`/api/v1/auth/reset-password/${token}`, { password });
+}
+
+export function getPasswordError(error: unknown): string {
+  if (
+    axios.isAxiosError<{
+      message?: string;
+      errors?: { field: string; message: string }[];
+    }>(error)
+  ) {
+    const data = error.response?.data;
+
+    // Validation problems: show each one
+    if (data?.errors?.length) {
+      return data.errors.map((item) => item.message).join(". ");
+    }
+
+    return data?.message ?? "Something went wrong. Please try again.";
+  }
+
+  return "An unexpected error occurred. Please try again.";
+}

@@ -289,7 +289,7 @@ export default function CheckoutPage() {
             </h2>
 
             <div className="mt-5 space-y-3">
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary-light/40">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-checked:border-primary has-checked:bg-primary-light/40">
                 <input
                   {...register("paymentMethod")}
                   type="radio"
@@ -307,7 +307,7 @@ export default function CheckoutPage() {
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary-light/40">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-checked:border-primary has-checked:bg-primary-light/40">
                 <input
                   {...register("paymentMethod")}
                   type="radio"

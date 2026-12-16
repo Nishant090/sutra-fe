@@ -24,6 +24,8 @@ export const PATHS = {
   login: "/login",
   register: "/register",
   verifyEmail: "/verify-email", // also used as /verify-email/:token
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password", // also used as /reset-password/:token
 
   // Admin (only for admins)
   admin: "/admin",
