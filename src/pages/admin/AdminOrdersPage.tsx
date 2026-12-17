@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { RefreshCw } from "lucide-react";
 
 import Button from "../../components/ui/Button";
@@ -32,7 +32,14 @@ const FILTERS: { value: AdminOrderFilter; label: string }[] = [
 ];
 
 export default function AdminOrdersPage() {
-  const [filter, setFilter] = useState<AdminOrderFilter>("all");
+  // The dashboard links here with ?filter=pending, ?filter=needs_refund, ...
+  const [searchParams] = useSearchParams();
+
+  const [filter, setFilter] = useState<AdminOrderFilter>(
+    () =>
+      FILTERS.find((item) => item.value === searchParams.get("filter"))
+        ?.value ?? "all"
+  );
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
 
