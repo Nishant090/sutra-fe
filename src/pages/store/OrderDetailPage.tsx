@@ -353,6 +353,15 @@ export default function OrderDetailPage() {
                 <p className="text-xs text-text-secondary">
                   {formatPrice(item.price)} × {item.quantity}
                 </p>
+
+                {order.status === "delivered" && (
+                  <Link
+                    to={`${PATHS.product(item.productId)}#reviews`}
+                    className="mt-1 inline-block text-xs font-medium text-primary hover:underline"
+                  >
+                    Write a review
+                  </Link>
+                )}
               </div>
 
               <p className="font-semibold text-text-primary">

@@ -18,10 +18,11 @@ import { getProductMinPrice, getProductStock, type Product } from "../../feature
 import type { Category } from "../../features/categories/types/category.type";
 import { PATHS } from "../../routes/paths";
 
-type SortOption = "newest" | "price_asc" | "price_desc" | "name_asc";
+type SortOption = "newest" | "rating" | "price_asc" | "price_desc" | "name_asc";
 
 const SORT_LABELS: Record<SortOption, string> = {
   newest: "Newest arrivals",
+  rating: "Top rated",
   price_asc: "Price: Low to High",
   price_desc: "Price: High to Low",
   name_asc: "Name: A to Z",
@@ -128,7 +129,13 @@ export default function ProductsCatalogPage() {
 
     const sorted = [...filtered];
 
-    if (sort === "price_asc") {
+    if (sort === "rating") {
+      sorted.sort(
+        (a, b) =>
+          (b.ratingAverage ?? 0) - (a.ratingAverage ?? 0) ||
+          (b.ratingCount ?? 0) - (a.ratingCount ?? 0),
+      );
+    } else if (sort === "price_asc") {
       sorted.sort((a, b) => getProductMinPrice(a) - getProductMinPrice(b));
     } else if (sort === "price_desc") {
       sorted.sort((a, b) => getProductMinPrice(b) - getProductMinPrice(a));
@@ -273,7 +280,7 @@ export default function ProductsCatalogPage() {
 
         {/* Category pills */}
         {categories.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => updateParam("category", "")}
@@ -381,7 +388,7 @@ function ProductsGridSkeleton() {
           key={index}
           className="overflow-hidden rounded-2xl border border-border bg-surface"
         >
-          <div className="aspect-[4/5] animate-pulse bg-stone-200" />
+          <div className="aspect-4/5 animate-pulse bg-stone-200" />
           <div className="space-y-2.5 p-4">
             <div className="h-3 w-16 animate-pulse rounded bg-stone-200" />
             <div className="h-4 w-3/4 animate-pulse rounded bg-stone-200" />

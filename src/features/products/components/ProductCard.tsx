@@ -3,6 +3,7 @@ import { ArrowUpRight, Package } from "lucide-react";
 
 import { PATHS } from "../../../routes/paths";
 import { formatPrice } from "../../../lib/format";
+import StarRating from "../../reviews/components/StarRating";
 import { getProductMinPrice, getProductStock, type Product } from "../types/product.type";
 
 interface ProductCardProps {
@@ -102,6 +103,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         <h3 className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-text-primary transition-colors group-hover:text-primary sm:text-[15px]">
           {product.name}
         </h3>
+
+        {(product.ratingCount ?? 0) > 0 && (
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
+            <StarRating value={product.ratingAverage ?? 0} size={13} />
+            <span>
+              {(product.ratingAverage ?? 0).toFixed(1)} ({product.ratingCount})
+            </span>
+          </div>
+        )}
 
         {/* Price & subtle view trigger */}
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-3">

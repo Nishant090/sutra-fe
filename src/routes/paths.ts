@@ -32,5 +32,6 @@ export const PATHS = {
   adminCategories: "/admin/categories",
   adminProducts: "/admin/products",
   adminOrders: "/admin/orders",
+  adminReviews: "/admin/reviews",
   adminOrder: (id: string) => `/admin/orders/${id}`,
 } as const;

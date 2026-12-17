@@ -25,8 +25,8 @@ import PaybridgeReturnPage from "../pages/store/PaybridgeReturnPage";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import VerifyEmail from "../pages/auth/VerifyEmail";
-import ForgotPassword from "../pages/auth/ForgotPassword.tsx";
-import ResetPassword from "../pages/auth/ResetPassword.tsx";
+import ForgotPassword from "../pages/auth/ForgotPassword";
+import ResetPassword from "../pages/auth/ResetPassword";
 
 // Admin pages
 import AdminDashboard from "../pages/admin/AdminDashboard";
@@ -34,6 +34,7 @@ import CategoriesPage from "../pages/admin/CategoriesPage";
 import ProductsPage from "../pages/admin/ProductsPage";
 import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
 import AdminOrderDetailPage from "../pages/admin/AdminOrderDetailPage";
+import AdminReviewsPage from "../pages/admin/AdminReviewsPage";
 
 /* ------------------------------------------------------------------
    Route guards
@@ -149,6 +150,7 @@ export default function AppRoutes() {
           <Route path={PATHS.adminCategories} element={<CategoriesPage />} />
           <Route path={PATHS.adminProducts} element={<ProductsPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
+          <Route path={PATHS.adminReviews} element={<AdminReviewsPage />} />
           <Route
             path="/admin/orders/:orderId"
             element={<AdminOrderDetailPage />}

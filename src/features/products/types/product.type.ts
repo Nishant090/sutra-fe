@@ -18,6 +18,10 @@ export interface Product {
   images: ProductImage[];
   variants: ProductVariant[];
   status: ProductStatus;
+  // Kept up to date by the backend from customer reviews.
+  // Older products may not have them yet, so treat missing as 0.
+  ratingAverage?: number;
+  ratingCount?: number;
   createdAt: string;
   updatedAt: string;
 }

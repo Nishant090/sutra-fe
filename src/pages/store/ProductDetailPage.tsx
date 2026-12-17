@@ -32,6 +32,8 @@ import {
   getProducts,
 } from "../../features/products/api/product.api";
 import { getProductStock, type Product } from "../../features/products/types/product.type";
+import ReviewsSection from "../../features/reviews/components/ReviewsSection";
+import StarRating from "../../features/reviews/components/StarRating";
 
 import { formatPrice } from "../../lib/format";
 import { PATHS } from "../../routes/paths";
@@ -60,6 +62,14 @@ function ProductDetailContent({ id }: { id: string }) {
   const [addedToBag, setAddedToBag] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  // The newest rating, sent up by the reviews section after a review is
+  // written, edited or deleted. Until then we use the product's saved rating.
+  const [ratingOverride, setRatingOverride] = useState<{
+    average: number;
+    count: number;
+  } | null>(null);
+
   const navigate = useNavigate();
 
   const user = useAuthStore((state) => state.user);
@@ -288,6 +298,11 @@ function ProductDetailContent({ id }: { id: string }) {
   const isInactive = product.status !== "active";
   const canOrder = !outOfStock && !isInactive;
 
+  const rating = ratingOverride ?? {
+    average: product.ratingAverage ?? 0,
+    count: product.ratingCount ?? 0,
+  };
+
   const addedDate = new Date(product.createdAt).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
@@ -366,6 +381,26 @@ function ProductDetailContent({ id }: { id: string }) {
             <h1 className="font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
               {product.name}
             </h1>
+
+            {/* Rating: jumps down to the reviews */}
+            <a
+              href="#reviews"
+              className="mt-3 inline-flex items-center gap-2 text-sm text-text-secondary hover:text-primary"
+            >
+              {rating.count > 0 ? (
+                <>
+                  <StarRating value={rating.average} size={18} />
+                  <span className="font-semibold text-text-primary">
+                    {rating.average.toFixed(1)}
+                  </span>
+                  <span>
+                    ({rating.count} {rating.count === 1 ? "review" : "reviews"})
+                  </span>
+                </>
+              ) : (
+                <span>No reviews yet</span>
+              )}
+            </a>
 
             {/* Price & Stock status */}
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -557,7 +592,9 @@ function ProductDetailContent({ id }: { id: string }) {
                 <span className="font-semibold">
                   Selected {selectedQty} × {product.name}.
                 </span>{" "}
-                Online bag & checkout are coming soon.
+                <Link to={PATHS.cart} className="font-semibold underline">
+                  View your bag
+                </Link>
               </div>
             )}
           </div>
@@ -629,6 +666,12 @@ function ProductDetailContent({ id }: { id: string }) {
           </div>
         </div>
       </div>
+
+      {/* Customer reviews */}
+      <ReviewsSection
+        productId={product._id}
+        onSummaryChange={setRatingOverride}
+      />
 
       {/* Related products */}
       {relatedProducts.length > 0 && (
