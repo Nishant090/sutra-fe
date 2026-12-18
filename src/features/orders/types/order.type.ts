@@ -1,4 +1,4 @@
-export type PaymentMethod = "khalti" | "paybridge" | "cod";
+export type PaymentMethod = "paybridge" | "cod";
 
 export type PaymentStatus =
   | "pending"

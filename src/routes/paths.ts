@@ -18,7 +18,6 @@ export const PATHS = {
   orders: "/orders",
   account: "/account", // profile, saved addresses, password
   order: (id: string) => `/orders/${id}`,
-  khaltiReturn: "/payment/khalti/return", // Khalti sends customers back here
   paybridgeReturn: "/payment/paybridge/return", // PayBridgeNP sends customers back here
 
   // Auth (only for logged-out visitors)

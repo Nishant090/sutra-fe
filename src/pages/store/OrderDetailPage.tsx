@@ -7,7 +7,6 @@ import {
   cancelMyOrder,
   getMyOrder,
   getOrderError,
-  startKhaltiPayment,
   startPaybridgePayment,
 } from "../../features/orders/api/order.api";
 import OrderStatusBadge from "../../features/orders/components/OrderStatusBadge";
@@ -73,12 +72,7 @@ export default function OrderDetailPage() {
     setPayError("");
 
     try {
-      const start =
-        order.payment.method === "khalti"
-          ? startKhaltiPayment
-          : startPaybridgePayment;
-
-      const result = await start(order._id);
+      const result = await startPaybridgePayment(order._id);
 
       if (result.paymentUrl) {
         window.location.assign(result.paymentUrl);

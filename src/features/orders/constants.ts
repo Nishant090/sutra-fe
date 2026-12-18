@@ -37,7 +37,6 @@ export const ORDER_STATUS_STYLE: Record<OrderStatus, string> = {
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   cod: "Cash on Delivery",
-  khalti: "Khalti",
   paybridge: "Online payment",
 };
 

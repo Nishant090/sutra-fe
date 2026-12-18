@@ -14,7 +14,6 @@ import { useCartStore } from "../../features/cart/store/cart.store";
 import {
   createOrder,
   getOrderError,
-  startKhaltiPayment,
   startPaybridgePayment,
 } from "../../features/orders/api/order.api";
 import { PROVINCES, SHIPPING_FEE } from "../../features/orders/constants";
@@ -196,12 +195,7 @@ export default function CheckoutPage() {
       // to the payment page. The cart stays until the payment is confirmed.
       if (paymentMethod !== "cod") {
         try {
-          const start =
-            paymentMethod === "khalti"
-              ? startKhaltiPayment
-              : startPaybridgePayment;
-
-          const { paymentUrl } = await start(order._id);
+          const { paymentUrl } = await startPaybridgePayment(order._id);
 
           if (paymentUrl) {
             setIsRedirecting(true);
