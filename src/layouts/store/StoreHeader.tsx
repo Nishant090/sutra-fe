@@ -254,9 +254,13 @@ export default function StoreHeader() {
                 My Orders
               </ButtonLink>
 
-              <span className="px-2 text-sm text-text-secondary">
+              <Link
+                to={PATHS.account}
+                title="My account"
+                className="px-2 text-sm text-text-secondary hover:text-primary hover:underline"
+              >
                 Hi, {user.name}
-              </span>
+              </Link>
 
               <Button
                 variant="ghost"
@@ -350,6 +354,15 @@ export default function StoreHeader() {
                 <p className="px-3 text-sm text-text-secondary">
                   Signed in as {user.name}
                 </p>
+
+                <ButtonLink
+                  to={PATHS.account}
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => setMenuOpen(false)}
+                >
+                  My account
+                </ButtonLink>
 
                 <ButtonLink
                   to={PATHS.orders}

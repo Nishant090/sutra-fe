@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +7,8 @@ import { ArrowLeft, ShoppingBag } from "lucide-react";
 import Button from "../../components/ui/Button";
 import FormField from "../../components/ui/form/FormField";
 import Input from "../../components/ui/form/Input";
+import { addAddress, getAddresses } from "../../features/account/api/account.api";
+import type { SavedAddress } from "../../features/account/types/account.type";
 import { useAuthStore } from "../../features/auth/store/auth.store";
 import { useCartStore } from "../../features/cart/store/cart.store";
 import {
@@ -23,6 +25,28 @@ import {
 import { formatPrice } from "../../lib/format";
 import { PATHS } from "../../routes/paths";
 
+// Is this address already saved? (so we never save the same one twice)
+function isAlreadySaved(
+  saved: SavedAddress[],
+  address: Omit<SavedAddress, "_id" | "label" | "isDefault">
+): boolean {
+  const key = (item: Omit<SavedAddress, "_id" | "label" | "isDefault">) =>
+    [
+      item.fullName,
+      item.phone,
+      item.province,
+      item.district,
+      item.municipality,
+      item.ward,
+      item.street,
+      item.landmark,
+    ]
+      .map((part) => part.trim().toLowerCase())
+      .join("|");
+
+  return saved.some((item) => key(item) === key(address));
+}
+
 export default function CheckoutPage() {
   const navigate = useNavigate();
 
@@ -36,10 +60,18 @@ export default function CheckoutPage() {
   // Stays true while the browser is leaving for the payment page
   const [isRedirecting, setIsRedirecting] = useState(false);
 
+  // Addresses saved in the customer's account
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  // "" = typing a new address, otherwise the id of the chosen saved address
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [saveForLater, setSaveForLater] = useState(true);
+
   const {
     register,
     handleSubmit,
     control,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -63,6 +95,75 @@ export default function CheckoutPage() {
     void fetchCart().catch(() => {});
   }, [fetchCart]);
 
+  // Put a saved address into the form
+  const applyAddress = useCallback(
+    (address: SavedAddress) => {
+      setValue("fullName", address.fullName);
+      setValue("phone", address.phone);
+      setValue("province", address.province);
+      setValue("district", address.district);
+      setValue("municipality", address.municipality);
+      setValue("ward", address.ward);
+      setValue("street", address.street);
+      setValue("landmark", address.landmark);
+      clearErrors();
+    },
+    [setValue, clearErrors]
+  );
+
+  // Load the saved addresses once and start with the default one
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadAddresses() {
+      try {
+        const list = await getAddresses();
+
+        if (ignore) return;
+
+        setSavedAddresses(list);
+
+        const preferred = list.find((address) => address.isDefault);
+
+        if (preferred) {
+          setSelectedAddressId(preferred._id);
+          applyAddress(preferred);
+        }
+      } catch {
+        // Saved addresses are only a shortcut. The form works without them.
+      }
+    }
+
+    void loadAddresses();
+
+    return () => {
+      ignore = true;
+    };
+  }, [applyAddress]);
+
+  // Choose a saved address, or "Use a different address"
+  function handleSelectAddress(addressId: string) {
+    setSelectedAddressId(addressId);
+
+    const address = savedAddresses.find((item) => item._id === addressId);
+
+    if (address) {
+      applyAddress(address);
+      return;
+    }
+
+    // A new address: start empty (keep the customer's name)
+    setValue("fullName", user?.name ?? "");
+    setValue("phone", "");
+    setValue("province", "");
+    setValue("district", "");
+    setValue("municipality", "");
+    setValue("ward", "");
+    setValue("street", "");
+    setValue("landmark", "");
+    clearErrors();
+  }
+
   const onSubmit = async (values: CheckoutFormValues) => {
     setServerError("");
 
@@ -71,6 +172,25 @@ export default function CheckoutPage() {
 
     try {
       const order = await createOrder({ shippingAddress, paymentMethod });
+
+      // Remember a NEW address for next time. This never blocks the order:
+      // if saving fails, we carry on.
+      if (
+        selectedAddressId === "" &&
+        saveForLater &&
+        savedAddresses.length < 5 &&
+        !isAlreadySaved(savedAddresses, shippingAddress)
+      ) {
+        try {
+          await addAddress({
+            ...shippingAddress,
+            label: "",
+            isDefault: savedAddresses.length === 0,
+          });
+        } catch {
+          // ignore
+        }
+      }
 
       // Online payment: the order exists but is unpaid, so send the customer
       // to the payment page. The cart stays until the payment is confirmed.
@@ -188,6 +308,69 @@ export default function CheckoutPage() {
               Delivery information
             </h2>
 
+            {/* Addresses saved in the account */}
+            {savedAddresses.length > 0 && (
+              <fieldset className="mt-5">
+                <legend className="sr-only">Saved addresses</legend>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {savedAddresses.map((address) => (
+                    <label
+                      key={address._id}
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary-light/40"
+                    >
+                      <input
+                        type="radio"
+                        name="savedAddress"
+                        checked={selectedAddressId === address._id}
+                        onChange={() => handleSelectAddress(address._id)}
+                        disabled={isSubmitting}
+                        className="mt-1"
+                      />
+
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-text-primary">
+                          {address.label || address.fullName}
+                          {address.isDefault && (
+                            <span className="ml-2 rounded-full bg-primary-light px-2 py-0.5 text-[11px] font-semibold text-primary">
+                              Default
+                            </span>
+                          )}
+                        </span>
+
+                        <span className="block text-xs text-text-secondary">
+                          {address.street}, {address.municipality}-
+                          {address.ward}, {address.district}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary-light/40">
+                    <input
+                      type="radio"
+                      name="savedAddress"
+                      checked={selectedAddressId === ""}
+                      onChange={() => handleSelectAddress("")}
+                      disabled={isSubmitting}
+                      className="mt-1"
+                    />
+
+                    <span className="font-semibold text-text-primary">
+                      Use a different address
+                    </span>
+                  </label>
+                </div>
+
+                <Link
+                  to={`${PATHS.account}?tab=addresses`}
+                  className="mt-3 inline-block text-xs text-primary hover:underline"
+                >
+                  Manage saved addresses
+                </Link>
+              </fieldset>
+            )}
+
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <Input
                 {...register("fullName")}
@@ -279,6 +462,18 @@ export default function CheckoutPage() {
                   error={errors.landmark?.message}
                 />
               </div>
+
+              {selectedAddressId === "" && savedAddresses.length < 5 && (
+                <label className="flex items-center gap-2 text-sm text-text-primary sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={saveForLater}
+                    onChange={(event) => setSaveForLater(event.target.checked)}
+                    disabled={isSubmitting}
+                  />
+                  Save this address for next time
+                </label>
+              )}
             </div>
           </div>
 

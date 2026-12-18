@@ -16,6 +16,7 @@ export const PATHS = {
   // Checkout and orders (logged-in customers only)
   checkout: "/checkout",
   orders: "/orders",
+  account: "/account", // profile, saved addresses, password
   order: (id: string) => `/orders/${id}`,
   khaltiReturn: "/payment/khalti/return", // Khalti sends customers back here
   paybridgeReturn: "/payment/paybridge/return", // PayBridgeNP sends customers back here
