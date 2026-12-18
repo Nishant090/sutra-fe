@@ -130,12 +130,17 @@ export default function AdminDashboard() {
               icon={<ShoppingBag size={18} />}
             />
 
-            <StatCard
-              label="Customers"
-              value={String(data.customers)}
-              hint="Registered accounts"
-              icon={<Users size={18} />}
-            />
+            <Link
+              to={PATHS.adminCustomers}
+              className="block transition-transform hover:-translate-y-0.5"
+            >
+              <StatCard
+                label="Customers"
+                value={String(data.customers)}
+                hint="Registered accounts"
+                icon={<Users size={18} />}
+              />
+            </Link>
           </div>
 
           {/* What needs doing */}

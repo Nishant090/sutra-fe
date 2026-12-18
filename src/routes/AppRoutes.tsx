@@ -36,6 +36,7 @@ import ProductsPage from "../pages/admin/ProductsPage";
 import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
 import AdminOrderDetailPage from "../pages/admin/AdminOrderDetailPage";
 import AdminReviewsPage from "../pages/admin/AdminReviewsPage";
+import AdminCustomersPage from "../pages/admin/AdminCustomersPage";
 
 /* ------------------------------------------------------------------
    Route guards
@@ -153,6 +154,7 @@ export default function AppRoutes() {
           <Route path={PATHS.adminProducts} element={<ProductsPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
           <Route path={PATHS.adminReviews} element={<AdminReviewsPage />} />
+          <Route path={PATHS.adminCustomers} element={<AdminCustomersPage />} />
           <Route
             path="/admin/orders/:orderId"
             element={<AdminOrderDetailPage />}
